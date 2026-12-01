@@ -29,4 +29,4 @@ For Windows PowerShell, activate with `.venv\Scripts\Activate.ps1` and run `pyth
 
 The final analysis was executed with Python 3.12.14. Gradient boosting uses random seed 42. Small numerical differences are possible across platforms and library builds. Plans for prices and promotions are assumed to be available at forecast time. The cost ratio is illustrative, and final holdout metrics apply to the selected model and this dataset.
 
-This is the KA2 companion to the [original course repository](https://github.com/Tripti-2026/ANLY530-Food-Demand-Forecasting). To publish there, add this folder as `ka2/`. Run reproduction commands from `ka2/`.
+
