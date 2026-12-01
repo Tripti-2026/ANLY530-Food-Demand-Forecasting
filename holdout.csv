@@ -1,0 +1,2 @@
+model,mae,rmse,bias_pred_minus_actual
+Historical mean,109.84276379826592,249.00714388635757,12.859098887043098

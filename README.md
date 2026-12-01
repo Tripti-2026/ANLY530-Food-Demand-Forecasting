@@ -1,153 +1,32 @@
-# ANLY 530 – Food Demand Forecasting Research
+# ANLY 530 KA2 Weekly Food Demand Forecasting
 
-## Project Overview
+Tripti Rijhwani, Harrisburg University of Science and Technology
 
-This project is part of ANLY 530: Principles and Applications of Machine Learning at Harrisburg University.
+The study compares the historical mean, ordinary least squares, two Ridge specifications, and histogram gradient boosting using chronological validation. It asks whether more complex models improve typical weekly forecasts and whether conclusions change with the forecast horizon or loss function.
 
-**Research Title:** Evaluating Machine Learning Models for Weekly Food Demand Forecasting: A Time-Series-Aware Comparative Study
+## Reproduce
 
-The objective is to investigate how different machine learning approaches predict weekly food demand and whether more complex models offer meaningful improvements over simpler forecasting methods.
+1. Download [Food Demand Forecasting](https://www.kaggle.com/datasets/kannanaikkal/food-demand-forecasting) from Kaggle. Follow the dataset's access and usage terms. Extract the labeled file to `data/train.csv` inside this folder. The benchmark CSV is excluded from this package. The file used in the study has 456,548 rows and SHA-256 `a2ed2d7c6905d63a9361d8dd35bc06c8a597831f7185644e0f33ad7bfe20cc81`.
+2. With Python 3.12, create and activate an isolated environment, then install the pinned dependencies.
+3. Run the script from this folder. The script creates or overwrites the generated files in `results/`. Allow several minutes for the rolling fits.
 
-## Research Questions
+```sh
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+MPLBACKEND=Agg python ka2_analysis.py
+```
 
-1. How do historical-demand baselines, linear regression, regularized regression, random forests, and gradient boosting compare in predicting weekly food demand?
-2. How stable are model errors across chronological validation periods?
-3. Do nonlinear ensemble models provide sufficient improvements to justify their additional complexity?
+For Windows PowerShell, activate with `.venv\Scripts\Activate.ps1` and run `python ka2_analysis.py` from this folder.
 
-## Dataset
-
-**Dataset:** Genpact Food Demand Forecasting
-
-**Source:** [Food Demand Forecasting – Kaggle](https://www.kaggle.com/datasets/kannanaikkal/food-demand-forecasting)
-
-The training dataset contains approximately 456,548 observations covering weeks 1–145.
-
-Each observation represents weekly food orders for a particular fulfillment center and meal.
-
-**Target variable:** `num_orders`
-
-**Predictor variables:**
-- `week`
-- `center_id`
-- `meal_id`
-- `checkout_price`
-- `base_price`
-- `emailer_for_promotion`
-- `homepage_featured`
-
-The dataset is not included in this repository. Download it separately from Kaggle.
-
-## Methodology
-
-The research follows a time-series-aware machine learning approach.
-
-**Data preparation:** Examine missing values, duplicates, distributions, unusual observations, and data quality.
-
-**Preprocessing:** Handle missing values, encode categorical variables, and scale features where appropriate.
-
-**Modeling approaches:**
-- Historical-demand baseline
-- Linear regression
-- Ridge regression
-- Lasso regression
-- Random Forest (planned)
-- Gradient Boosting (planned)
-
-**Validation:** Use chronological training and validation splits to prevent information from future weeks influencing model training.
-
-**Evaluation metrics:** Mean Absolute Error (MAE), Root Mean Squared Error (RMSE), and prediction bias.
-
-## Research Design
-
-The dataset is divided chronologically:
-
-| Dataset | Weeks |
+| Output | Manuscript evidence |
 |---|---|
-| Development | 1–116 |
-| Final holdout | 117–145 |
+| `results/block_validation.csv` | Table 1. Group by model and average five fold-level MAE, RMSE, and bias values. |
+| `results/demand_segments.csv` | Average errors by demand segment. Training-target tertiles define the cut points. |
+| `results/rolling_validation.csv` | Rolling forecast week 57 through 116. Average weekly metrics by model and compare MAE week by week. The asymmetric score weights underforecasted units 2:1 relative to overforecasted units. |
+| `results/rolling_mae.png` | Figure 1, one-week-ahead MAE by development week. |
+| `results/holdout.csv` | Pooled metrics for the model selected using development block MAE. |
 
-Expanding-window validation is performed within the development period.
+The final analysis was executed with Python 3.12.14. Gradient boosting uses random seed 42. Small numerical differences are possible across platforms and library builds. Plans for prices and promotions are assumed to be available at forecast time. The cost ratio is illustrative, and final holdout metrics apply to the selected model and this dataset.
 
-All preprocessing and model selection must use training data only.
-
-## Repository Contents
-
-- `Food_Forecasting_Research.ipynb` – Exploratory analysis and baseline modeling notebook
-- `README.md` – Research documentation
-- `requirements.txt` – Python dependencies
-
-## How to Reproduce the Analysis
-
-1. Download the dataset from Kaggle.
-2. Open `Food_Forecasting_Research.ipynb` in Google Colab.
-3. Upload `train.csv` to the Colab session.
-4. Follow the dataset path instructions in the notebook.
-5. Run all cells in order.
-6. Review the exploratory analysis and model evaluation outputs.
-
-The notebook uses Python, pandas, NumPy, scikit-learn, matplotlib, and Jupyter-compatible tools.
-
-## Limitations
-
-The study uses a single public competition dataset, which may limit generalizability. Historical associations do not establish causal relationships. Forecasting performance may also depend on whether future pricing and promotional information is available when predictions are generated.
-
-## Research Timeline
-
-- **Week 10:** Research protocol, exploratory notebook, and GitHub repository
-- **Week 11:** Verify data quality and baseline experiments
-- **Week 12:** Evaluate additional candidate models and complete Milestone 2
-- **Week 13:** Final research paper and five-minute presentation
-
-
-## Milestone 2: Research Execution and Preliminary Findings
-
-### Data Preparation
-- Dataset: 456,548 observations covering weeks 1–145.
-- No missing values or duplicate week-center-meal keys were identified.
-- Development period: weeks 1–116; final holdout: weeks 117–145.
-- Five expanding-window validation folds with 12-week validation blocks.
-- Engineered price and promotion features were investigated.
-
-### Model Comparison
-
-| Model | Average Validation MAE | Average Validation RMSE |
-|---|---:|---:|
-| Historical Mean Baseline | 120.76 | 270.10 |
-| Gradient Boosting (engineered) | 134.88 | 253.13 |
-| Ridge Regression (engineered) | 144.58 | 266.51 |
-| Ridge Regression (raw) | 144.67 | 268.74 |
-| Linear Regression (raw) | 144.72 | 268.72 |
-
-### Preliminary Findings
-- The historical mean baseline achieved the lowest average MAE across all five validation folds.
-- Gradient Boosting achieved the lowest average RMSE, indicating a potential advantage when large forecasting errors matter most.
-- Performance varied by demand level; the baseline was especially effective for low-demand observations.
-- Fold-level comparisons, residual plots, and sampled one-week-ahead diagnostics are included in the Milestone 2 notebook.
-
-### Reproducing Milestone 2
-1. Download the Genpact Food Demand Forecasting `train.csv` dataset from Kaggle.
-2. Install dependencies with `pip install -r requirements.txt`.
-3. Open `02_model_comparison_and_findings.ipynb` in Jupyter or Google Colab.
-4. Place `train.csv` in `data/train.csv` or upload it to `/content/train.csv` in Colab.
-5. Run all cells in order and review the generated tables and figures.
-
-### Remaining Research
-- Verify availability of price and promotion features at the forecast decision time.
-- Consolidate results and limitations for the final paper.
-- Recommend a model based on MAE, RMSE, temporal consistency, and operational interpretability.
-
-The raw dataset is intentionally excluded from this repository.
-  
-
-## Individual Contribution
-
-This is an individual research project. The author is responsible for research design, literature review, data analysis, Python implementation, model evaluation, documentation, and final presentation.
-
-
-
-## Author
-
-Tripti Rijhwani  
-Harrisburg University  
-ANLY 530 – Principles and Applications of Machine Learning
-
+This is the KA2 companion to the [original course repository](https://github.com/Tripti-2026/ANLY530-Food-Demand-Forecasting). To publish there, add this folder as `ka2/`. Run reproduction commands from `ka2/`.
